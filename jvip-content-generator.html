@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JVIP Content Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --gold: #C9A84C; --gold-light: #E8C97A; --gold-dim: #7A6030;
+  --black: #0A0A0A; --surface: #111111; --surface2: #1A1A1A; --surface3: #222222;
+  --border: rgba(201,168,76,0.18); --border-mid: rgba(201,168,76,0.35);
+  --text: #F0EDE6; --text-muted: #888880; --text-dim: #555550;
+  --announce: #1A2A1A; --announce-text: #7FC47F;
+  --speaker: #1A1A2E;  --speaker-text: #8A8AE0;
+  --hype: #2A1A0A;     --hype-text: #E0A050;
+  --social: #0A1A2A;   --social-text: #50A0E0;
+  --recap: #2A1A2A;    --recap-text: #C080C0;
+}
+html { font-size: 16px; }
+body { background: var(--black); color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; line-height: 1.6; }
+
+/* NAV */
+.site-header { border-bottom: 0.5px solid var(--border); padding: 1.25rem 2rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: rgba(10,10,10,0.96); backdrop-filter: blur(8px); z-index: 200; }
+.logo { font-family: 'Cinzel', serif; font-size: 15px; color: var(--gold); letter-spacing: 0.12em; }
+.logo span { color: var(--text-muted); font-size: 12px; font-family: 'Inter', sans-serif; letter-spacing: 0.04em; margin-left: 10px; }
+.nav-btns { display: flex; gap: 8px; }
+.nav-btn { padding: 7px 16px; font-size: 12px; font-family: 'Inter', sans-serif; border-radius: 6px; cursor: pointer; border: 0.5px solid var(--border); background: transparent; color: var(--text-muted); letter-spacing: 0.04em; transition: all 0.15s; }
+.nav-btn:hover { background: var(--surface2); color: var(--text); border-color: var(--border-mid); }
+.nav-btn.active { background: var(--surface3); color: var(--gold); border-color: var(--gold-dim); }
+
+/* API BAR */
+.api-bar { background: var(--surface); border-bottom: 0.5px solid var(--border); padding: 0.7rem 2rem; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.api-bar label { font-size: 11px; color: var(--text-muted); white-space: nowrap; text-transform: uppercase; letter-spacing: 0.07em; }
+.api-bar input { flex: 1; max-width: 360px; background: var(--surface2); border: 0.5px solid var(--border); border-radius: 6px; padding: 7px 12px; color: var(--text); font-size: 13px; font-family: monospace; outline: none; }
+.api-bar input:focus { border-color: var(--gold-dim); }
+.api-bar input::placeholder { color: var(--text-dim); }
+.api-note { font-size: 11px; color: var(--text-dim); }
+.api-note a { color: var(--gold-dim); text-decoration: none; }
+.api-note a:hover { color: var(--gold); }
+
+/* PAGES */
+.page { display: none; max-width: 900px; margin: 0 auto; padding: 2.5rem 2rem 4rem; }
+.page.active { display: block; }
+
+/* SECTION LABEL */
+.section-label { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.15em; color: var(--gold-dim); text-transform: uppercase; margin-bottom: 0.9rem; margin-top: 1.75rem; }
+.section-label:first-child { margin-top: 0; }
+
+/* FORM CARD */
+.card { background: var(--surface); border: 0.5px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.form-grid:last-child { margin-bottom: 0; }
+.field label { display: block; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 5px; }
+.field input, .field textarea, .field select { width: 100%; background: var(--surface2); border: 0.5px solid var(--border); border-radius: 6px; padding: 8px 11px; color: var(--text); font-size: 14px; font-family: 'Inter', sans-serif; outline: none; transition: border-color 0.15s; }
+.field input:focus, .field textarea:focus, .field select:focus { border-color: var(--gold-dim); }
+.field input::placeholder, .field textarea::placeholder { color: var(--text-dim); }
+.field textarea { resize: vertical; min-height: 60px; line-height: 1.5; }
+
+/* PLATFORM */
+.plat-group { display: flex; gap: 8px; }
+.plat-btn { padding: 7px 18px; font-size: 13px; font-family: 'Inter', sans-serif; border-radius: 6px; cursor: pointer; border: 0.5px solid var(--border); background: transparent; color: var(--text-muted); transition: all 0.15s; }
+.plat-btn.active { background: var(--surface3); color: var(--gold); border-color: var(--gold-dim); }
+
+/* GENERATE BTN */
+.btn-gold { width: 100%; padding: 13px; font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: 0.12em; color: var(--black); background: var(--gold); border: none; border-radius: 8px; cursor: pointer; margin-top: 1.25rem; margin-bottom: 2rem; transition: background 0.15s; }
+.btn-gold:hover { background: var(--gold-light); }
+.btn-gold:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* POST CARDS */
+.seq-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.25rem; }
+.seq-header h2 { font-family: 'Cinzel', serif; font-size: 16px; color: var(--gold); letter-spacing: 0.08em; }
+.seq-meta { font-size: 13px; color: var(--text-dim); }
+.post-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: 10px; margin-bottom: 14px; overflow: hidden; }
+.post-card-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 1.25rem; background: var(--surface2); border-bottom: 0.5px solid var(--border); }
+.post-timing { font-size: 13px; font-weight: 500; color: var(--text); }
+.post-badge { font-size: 11px; padding: 3px 11px; border-radius: 99px; font-weight: 500; }
+.badge-announce { background: var(--announce); color: var(--announce-text); }
+.badge-speaker  { background: var(--speaker);  color: var(--speaker-text); }
+.badge-hype     { background: var(--hype);     color: var(--hype-text); }
+.badge-social   { background: var(--social);   color: var(--social-text); }
+.badge-recap    { background: var(--recap);    color: var(--recap-text); }
+.post-card-body { padding: 1.25rem; }
+.post-output { font-family: 'Cormorant Garamond', serif; font-size: 16px; line-height: 1.85; color: var(--text); white-space: pre-wrap; min-height: 40px; }
+.post-output.placeholder { font-family: 'Inter', sans-serif; font-size: 13px; color: var(--text-dim); font-style: italic; }
+.post-output.loading { font-family: 'Inter', sans-serif; font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 10px; }
+.post-actions { display: flex; gap: 8px; margin-top: 1rem; padding-top: 1rem; border-top: 0.5px solid var(--border); flex-wrap: wrap; align-items: center; }
+.act-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 14px; font-size: 12px; font-family: 'Inter', sans-serif; border-radius: 6px; cursor: pointer; border: 0.5px solid var(--border); background: transparent; color: var(--text-muted); transition: all 0.15s; }
+.act-btn:hover { background: var(--surface2); color: var(--text); border-color: var(--border-mid); }
+.act-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.act-btn.gold { border-color: var(--gold-dim); color: var(--gold); }
+.act-btn.gold:hover { background: rgba(201,168,76,0.08); }
+
+/* DOTS */
+.dots { display: flex; gap: 4px; align-items: center; }
+.dots span { width: 5px; height: 5px; border-radius: 50%; background: var(--gold-dim); animation: dp 1.2s ease-in-out infinite; }
+.dots span:nth-child(2) { animation-delay: 0.2s; }
+.dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes dp { 0%,80%,100%{opacity:0.2} 40%{opacity:1} }
+
+/* EMPTY */
+.empty-state { text-align: center; padding: 4rem 2rem; border: 0.5px dashed var(--border); border-radius: 10px; color: var(--text-dim); font-size: 14px; }
+.empty-icon { font-size: 32px; display: block; margin-bottom: 12px; opacity: 0.25; }
+
+/* ---- PROMPT EDITOR PAGE ---- */
+.prompt-intro { font-size: 14px; color: var(--text-muted); line-height: 1.7; margin-bottom: 1.5rem; padding: 1rem 1.25rem; background: var(--surface); border: 0.5px solid var(--border); border-radius: 8px; }
+.prompt-intro strong { color: var(--text); }
+.prompt-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.ptab { padding: 6px 14px; font-size: 12px; font-family: 'Inter', sans-serif; border-radius: 6px; cursor: pointer; border: 0.5px solid var(--border); background: transparent; color: var(--text-muted); transition: all 0.15s; letter-spacing: 0.03em; }
+.ptab.active { background: var(--surface3); color: var(--gold); border-color: var(--gold-dim); }
+.prompt-panel { display: none; }
+.prompt-panel.active { display: block; }
+.prompt-field-wrap { position: relative; }
+.prompt-textarea { width: 100%; background: var(--surface2); border: 0.5px solid var(--border); border-radius: 8px; padding: 14px; color: var(--text); font-size: 13px; font-family: 'Inter', monospace; outline: none; resize: vertical; min-height: 260px; line-height: 1.65; transition: border-color 0.15s; }
+.prompt-textarea:focus { border-color: var(--gold-dim); }
+.prompt-meta { font-size: 11px; color: var(--text-dim); margin-top: 6px; }
+.prompt-actions { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
+.btn-save { padding: 8px 20px; font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.1em; color: var(--black); background: var(--gold); border: none; border-radius: 6px; cursor: pointer; transition: background 0.15s; }
+.btn-save:hover { background: var(--gold-light); }
+.btn-reset { padding: 8px 16px; font-size: 12px; font-family: 'Inter', sans-serif; border-radius: 6px; cursor: pointer; border: 0.5px solid var(--border); background: transparent; color: var(--text-dim); transition: all 0.15s; }
+.btn-reset:hover { color: var(--text-muted); border-color: var(--border-mid); }
+.saved-badge { font-size: 12px; color: var(--announce-text); margin-left: 4px; opacity: 0; transition: opacity 0.3s; }
+.saved-badge.show { opacity: 1; }
+
+/* RULES EDITOR */
+.rules-textarea { width: 100%; background: var(--surface2); border: 0.5px solid var(--border); border-radius: 8px; padding: 14px; color: var(--text); font-size: 13px; font-family: 'Inter', sans-serif; outline: none; resize: vertical; min-height: 220px; line-height: 1.65; transition: border-color 0.15s; }
+.rules-textarea:focus { border-color: var(--gold-dim); }
+
+/* SHARE PAGE */
+.share-hero { text-align: center; padding: 3rem 1rem 2rem; }
+.share-hero h2 { font-family: 'Cinzel', serif; font-size: 22px; color: var(--gold); letter-spacing: 0.1em; margin-bottom: 10px; }
+.share-hero p { font-size: 14px; color: var(--text-muted); max-width: 480px; margin: 0 auto; line-height: 1.7; }
+.share-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 2rem; }
+.share-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: 10px; padding: 1.5rem; }
+.share-card h3 { font-family: 'Cinzel', serif; font-size: 13px; color: var(--gold); letter-spacing: 0.1em; margin-bottom: 8px; }
+.share-card p { font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 14px; }
+.share-card ol { font-size: 13px; color: var(--text-muted); line-height: 1.8; padding-left: 1.25rem; margin-bottom: 14px; }
+.share-card ol li { margin-bottom: 4px; }
+.share-card ol li strong { color: var(--text); }
+.code-block { background: var(--surface2); border: 0.5px solid var(--border); border-radius: 6px; padding: 10px 12px; font-size: 12px; font-family: monospace; color: var(--text-muted); word-break: break-all; line-height: 1.6; margin-bottom: 10px; }
+.copy-link-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; font-size: 12px; font-family: 'Inter', sans-serif; border-radius: 6px; cursor: pointer; border: 0.5px solid var(--gold-dim); background: transparent; color: var(--gold); transition: all 0.15s; }
+.copy-link-btn:hover { background: rgba(201,168,76,0.08); }
+.divider { height: 0.5px; background: var(--border); margin: 2rem 0; }
+
+/* TOAST */
+#toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(10px); background: var(--surface3); border: 0.5px solid var(--border-mid); border-radius: 8px; padding: 10px 20px; font-size: 13px; color: var(--gold); opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none; z-index: 999; }
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 600px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .share-grid { grid-template-columns: 1fr; }
+  .api-bar { flex-wrap: wrap; }
+  .main { padding: 1.5rem 1rem 3rem; }
+  .page { padding: 1.5rem 1rem 3rem; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">JVIP <span>Content Generator</span></div>
+  <div class="nav-btns">
+    <button class="nav-btn active" data-page="generator">Generator</button>
+    <button class="nav-btn" data-page="prompts">Edit Prompts</button>
+    <button class="nav-btn" data-page="share">Share / Install</button>
+  </div>
+</header>
+
+<div class="api-bar">
+  <label for="apiKey">API Key</label>
+  <input type="password" id="apiKey" placeholder="sk-ant-api03-..." autocomplete="off" />
+  <span class="api-note">Get yours at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> &mdash; never stored or shared</span>
+</div>
+
+<!-- ========== GENERATOR PAGE ========== -->
+<div class="page active" id="page-generator">
+
+  <div class="section-label">Event details</div>
+  <div class="card">
+    <div class="form-grid">
+      <div class="field"><label>Event name</label><input type="text" id="evtName" placeholder="e.g. JVIP Mastermind #11" /></div>
+      <div class="field"><label>Event date</label><input type="text" id="evtDate" placeholder="e.g. July 9, 2026" /></div>
+    </div>
+    <div class="form-grid">
+      <div class="field"><label>Days until event</label><input type="number" id="daysUntil" placeholder="e.g. 14" min="1" max="60" /></div>
+      <div class="field"><label>Venue</label><input type="text" id="venue" placeholder="e.g. 2465 St. Laurent Blvd, Ottawa" /></div>
+    </div>
+    <div class="form-grid" style="margin-bottom:0">
+      <div class="field"><label>Ticket link</label><input type="text" id="ticketLink" placeholder="e.g. eventbrite.ca/..." /></div>
+      <div class="field"><label>Promo code</label><input type="text" id="promoCode" placeholder="e.g. VIP15" /></div>
+    </div>
+  </div>
+
+  <div class="section-label">Speaker</div>
+  <div class="card">
+    <div class="form-grid">
+      <div class="field"><label>Speaker name</label><input type="text" id="spkName" placeholder="e.g. Ian Lajoie" /></div>
+      <div class="field"><label>Credentials</label><input type="text" id="spkCreds" placeholder="e.g. 5x Author. 8x Ironman 70.3." /></div>
+    </div>
+    <div class="field" style="margin-bottom:0"><label>What they deliver</label><textarea id="spkTopic" placeholder="e.g. Public Speaking and Marketing Masterclass"></textarea></div>
+  </div>
+
+  <div class="section-label">Platform</div>
+  <div class="card" style="padding:1.25rem">
+    <div class="plat-group" id="platGroup">
+      <button class="plat-btn active" data-p="Instagram">Instagram</button>
+      <button class="plat-btn" data-p="LinkedIn">LinkedIn</button>
+      <button class="plat-btn" data-p="Both">Both</button>
+    </div>
+  </div>
+
+  <button class="btn-gold" id="mainBtn">Generate my post sequence</button>
+
+  <div id="seqContainer">
+    <div class="empty-state">
+      <span class="empty-icon">✦</span>
+      Fill in your event details above and generate your sequence.
+    </div>
+  </div>
+</div>
+
+<!-- ========== PROMPTS PAGE ========== -->
+<div class="page" id="page-prompts">
+
+  <div class="prompt-intro">
+    These are the backend prompts that drive every post type. Edit them to fine-tune tone, add new rules, or change the voice. Changes are saved locally in your browser and used immediately on the next generation. <strong>Nothing is sent to any server except the Anthropic API when you generate.</strong>
+  </div>
+
+  <div class="section-label">Select post type</div>
+  <div class="prompt-tabs">
+    <button class="ptab active" data-pt="role_context">Role + Context</button>
+    <button class="ptab" data-pt="rules">Rules</button>
+    <button class="ptab" data-pt="dod">Definition of Done</button>
+    <button class="ptab" data-pt="announce">Announcement</button>
+    <button class="ptab" data-pt="speaker">Speaker intro</button>
+    <button class="ptab" data-pt="hype_week">1-week push</button>
+    <button class="ptab" data-pt="hype_3day">3-day urgency</button>
+    <button class="ptab" data-pt="hype_lastcall">Last call</button>
+    <button class="ptab" data-pt="social">Social proof</button>
+    <button class="ptab" data-pt="recap">Day-of / recap</button>
+  </div>
+
+  <div id="promptPanels"></div>
+
+</div>
+
+<!-- ========== SHARE PAGE ========== -->
+<div class="page" id="page-share">
+  <div class="share-hero">
+    <h2>Share &amp; Install</h2>
+    <p>Use this tool from anywhere — your browser, Claude.ai, or share it with your team.</p>
+  </div>
+
+  <div class="share-grid">
+
+    <div class="share-card">
+      <h3>Save to desktop</h3>
+      <p>Download the file and open it in any browser. Works offline.</p>
+      <ol>
+        <li>Download <strong>jvip-content-generator.html</strong></li>
+        <li>Save it to your desktop or a folder</li>
+        <li>Double-click to open in Chrome or Safari</li>
+        <li>Paste your API key and go</li>
+      </ol>
+    </div>
+
+    <div class="share-card">
+      <h3>Host on Netlify (free)</h3>
+      <p>Get a permanent public URL in 2 minutes. No account needed.</p>
+      <ol>
+        <li>Go to <strong>netlify.com/drop</strong></li>
+        <li>Drag and drop the HTML file</li>
+        <li>Netlify gives you a live URL instantly</li>
+        <li>Bookmark it or share with your team</li>
+      </ol>
+    </div>
+
+    <div class="share-card">
+      <h3>Use in Claude.ai</h3>
+      <p>Paste this prompt into any Claude chat to load the generator as a project instruction.</p>
+      <div class="code-block" id="claudePromptBlock">You are the JVIP content generator assistant for Joël Poirier. When asked to generate posts, follow the JVIP voice: warm confidence, peer-to-peer, short stacked declarations, Ottawa as identity anchor. Use Role / Context / Task / Rules / Definition of Done structure. Never use ellipses, em dashes, "delve", "nuanced", "leveraging", "in conclusion", "thought leaders", "visionaries". One CTA per post. Credential fragments only. Canadian spelling (honoured). Post-event signs with just "Joël".</div>
+      <button class="copy-link-btn" onclick="copyBlock('claudePromptBlock')">Copy prompt</button>
+    </div>
+
+    <div class="share-card">
+      <h3>Use in Claude desktop / Projects</h3>
+      <p>Add this as a Project instruction so every conversation starts in your voice.</p>
+      <ol>
+        <li>Open Claude desktop or claude.ai</li>
+        <li>Create a new <strong>Project</strong></li>
+        <li>Paste the prompt above into Project Instructions</li>
+        <li>Every chat in that project uses your voice automatically</li>
+      </ol>
+    </div>
+
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section-label">Copy this page's full URL</div>
+  <div class="card" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+    <div class="code-block" style="flex:1; margin-bottom:0" id="currentUrlBlock">Open this file in a browser to see its URL here.</div>
+    <button class="copy-link-btn" onclick="copyBlock('currentUrlBlock')">Copy URL</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ===== DEFAULT PROMPTS =====
+var DEFAULTS = {
+  role_context: "Role: You are a social media ghostwriter for Joël Poirier, founder of Joël's VIP Masterminds — Ottawa's premier in-person mastermind community.\n\nContext: Joël's voice is warm confidence. Peer-to-peer. He is the host holding the door open, not the promoter shouting outside. Short stacked declarations. Plain concrete vocabulary. He celebrates community, elevates his speakers, and always ends with one clean action. The event community is a mastermind — not a conference, not a webinar. Real people. Real conversations. Real growth.",
+
+  rules: "Rules:\n- Short stacked declarations. No transitional connectors (furthermore, moreover, however, in addition).\n- Use \"Ottawa\" as an identity anchor, not just a location.\n- Speaker intros: use \"We are honoured to welcome\" (Canadian spelling).\n- Credentials in fragments: \"Author. Founder. Speaker.\" — never flowing prose bios.\n- NEVER use: ellipses (...), em dashes (—), \"delve\", \"nuanced\", \"leveraging\", \"in conclusion\", \"thought leaders\", \"visionaries\", \"journey\", \"passionate about\", \"unlock your potential\", \"game-changing\", \"synergy\".\n- Sentence case throughout. No ALL CAPS.\n- One CTA only at the end. Verbs: Grab / Secure / Join / See you. Never \"Don't miss out\" or \"Act now\".\n- No questions that set up answers.\n- No hedging language.\n- Post-event content signs with just \"Joël\" on its own line.",
+
+  dod: "Definition of Done: The post sounds like it came from a confident Ottawa entrepreneur speaking to peers who respect their time. It passes a read-aloud test on stage without sounding like marketing copy. One clear action at the end. Nothing to cut, nothing missing.",
+
+  announce: "Task instruction — Announcement:\nFirst announcement. Open with a declaration about the event. State the event name, date, speaker, and one CTA. The room is the message. Ottawa operators belong here.",
+
+  speaker: "Task instruction — Speaker intro:\nOpen with a hook claim about their expertise. Stack credentials as fragments — never prose. State exactly what they will deliver at the event. Include date and venue. One CTA.",
+
+  hype_week: "Task instruction — 1-week push:\nOne week out. Build energy around the countdown. Real stakes. Short stacked lines. Scarcity as a fact, not a threat. One CTA.",
+
+  hype_3day: "Task instruction — 3-day urgency:\nThree days out. Urgency built on facts. The room is filling. Every line earns its place. One CTA.",
+
+  hype_lastcall: "Task instruction — Last call:\nFinal day. Pure urgency. Scarcity as fact. One line, one direction. Nothing extra. One CTA.",
+
+  social: "Task instruction — Social proof:\nCelebrate community momentum. The room is filling with Ottawa's operators. Real people, real growth. Tease what is coming without giving it away.",
+
+  recap: "Task instruction — Day-of / recap:\nPost-event gratitude arc. Thank the speaker by name. Honour the community that showed up. Tease what is next. Sign off with just \"Joël\" on its own final line."
+};
+
+var LABELS = {
+  role_context: 'Role + Context', rules: 'Rules', dod: 'Definition of Done',
+  announce: 'Announcement', speaker: 'Speaker intro', hype_week: '1-week push',
+  hype_3day: '3-day urgency', hype_lastcall: 'Last call', social: 'Social proof', recap: 'Day-of / recap'
+};
+
+function getPrompt(key) {
+  var saved = localStorage.getItem('jvip_prompt_' + key);
+  return saved !== null ? saved : DEFAULTS[key];
+}
+function savePrompt(key, val) {
+  localStorage.setItem('jvip_prompt_' + key, val);
+}
+function resetPrompt(key) {
+  localStorage.removeItem('jvip_prompt_' + key);
+}
+
+// ===== BUILD PROMPT PANELS =====
+function buildPromptPanels() {
+  var keys = Object.keys(DEFAULTS);
+  var html = '';
+  keys.forEach(function(key) {
+    html += '<div class="prompt-panel" id="pp-' + key + '">' +
+      '<div class="prompt-field-wrap">' +
+        '<textarea class="prompt-textarea" id="pta-' + key + '">' + escHtml(getPrompt(key)) + '</textarea>' +
+      '</div>' +
+      '<div class="prompt-meta">Edit freely. Changes apply to the next generation.</div>' +
+      '<div class="prompt-actions">' +
+        '<button class="btn-save" onclick="savePanel(\'' + key + '\')">Save changes</button>' +
+        '<button class="btn-reset" onclick="resetPanel(\'' + key + '\')">Reset to default</button>' +
+        '<span class="saved-badge" id="sb-' + key + '">Saved</span>' +
+      '</div>' +
+    '</div>';
+  });
+  document.getElementById('promptPanels').innerHTML = html;
+  document.getElementById('pp-role_context').classList.add('active');
+}
+
+function savePanel(key) {
+  var val = document.getElementById('pta-' + key).value;
+  savePrompt(key, val);
+  var badge = document.getElementById('sb-' + key);
+  badge.classList.add('show');
+  setTimeout(function(){ badge.classList.remove('show'); }, 1800);
+}
+
+function resetPanel(key) {
+  if (!confirm('Reset "' + LABELS[key] + '" to the default? Your edits will be lost.')) return;
+  resetPrompt(key);
+  document.getElementById('pta-' + key).value = DEFAULTS[key];
+  showToast('Reset to default');
+}
+
+// ===== PROMPT TABS =====
+document.addEventListener('click', function(e) {
+  var ptab = e.target.closest('.ptab');
+  if (!ptab) return;
+  document.querySelectorAll('.ptab').forEach(function(t){ t.classList.remove('active'); });
+  ptab.classList.add('active');
+  document.querySelectorAll('.prompt-panel').forEach(function(p){ p.classList.remove('active'); });
+  var panel = document.getElementById('pp-' + ptab.getAttribute('data-pt'));
+  if (panel) panel.classList.add('active');
+});
+
+// ===== NAV =====
+document.querySelectorAll('.nav-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+    document.getElementById('page-' + btn.getAttribute('data-page')).classList.add('active');
+  });
+});
+
+// ===== PLATFORM =====
+var platform = 'Instagram';
+document.querySelectorAll('.plat-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.plat-btn').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    platform = btn.getAttribute('data-p');
+  });
+});
+
+// ===== SCHEDULE =====
+function getSchedule(days) {
+  var all = [
+    { d:21, type:'announce',      label:'Announcement' },
+    { d:14, type:'announce',      label:'Announcement' },
+    { d:10, type:'speaker',       label:'Speaker intro' },
+    { d:7,  type:'hype_week',     label:'1-week push' },
+    { d:5,  type:'social',        label:'Social proof' },
+    { d:3,  type:'hype_3day',     label:'3-day urgency' },
+    { d:1,  type:'hype_lastcall', label:'Last call' },
+    { d:0,  type:'recap',         label:'Day-of / recap' }
+  ];
+  return all.filter(function(s){ return s.d <= days; });
+}
+
+function badgeClass(type) {
+  var map = { announce:'badge-announce', speaker:'badge-speaker', hype_week:'badge-hype', hype_3day:'badge-hype', hype_lastcall:'badge-hype', social:'badge-social', recap:'badge-recap' };
+  return map[type] || 'badge-announce';
+}
+
+// ===== BUILD FULL PROMPT =====
+function buildFullPrompt(slot, data) {
+  var platInstr = '';
+  if (platform === 'Both') {
+    platInstr = 'Write TWO versions. Label them "Instagram:" and "LinkedIn:". Instagram: energetic but grounded, end with 5-8 relevant hashtags. LinkedIn: clean, minimal, professional, no hashtags.';
+  } else if (platform === 'Instagram') {
+    platInstr = 'Platform: Instagram. Energetic but grounded. End with 5-8 relevant hashtags.';
+  } else {
+    platInstr = 'Platform: LinkedIn. Clean, minimal, professional. No hashtags.';
+  }
+
+  var dayLabel = slot.d === 0 ? 'day of event / post-event recap' : slot.d + ' days before the event';
+
+  return getPrompt('role_context') + '\n\n' +
+'Task: Write a ' + slot.label + ' post for ' + (data.evtName || 'JVIP Mastermind') + '. Timing: ' + dayLabel + '.\n' +
+getPrompt(slot.type) + '\n\n' +
+'EVENT DETAILS:\n' +
+'- Event: ' + (data.evtName || 'JVIP Mastermind') + '\n' +
+'- Date: ' + (data.evtDate || 'TBA') + '\n' +
+'- Speaker: ' + (data.spkName || 'TBA') + '\n' +
+'- Credentials: ' + (data.spkCreds || '') + '\n' +
+'- What they deliver: ' + (data.spkTopic || '') + '\n' +
+'- Venue: ' + (data.venue || 'Ottawa') + '\n' +
+'- Ticket link: ' + (data.ticketLink || 'Link in bio') + '\n' +
+'- Promo code: ' + (data.promoCode || '') + '\n' +
+'- Days until event: ' + data.days + '\n\n' +
+platInstr + '\n\n' +
+getPrompt('rules') + '\n\n' +
+getPrompt('dod') + '\n\n' +
+'Write the post now. No preamble, no explanation — just the post content itself.';
+}
+
+// ===== GENERATE =====
+var generatedPosts = [];
+var storedSlots = [];
+var storedData = null;
+
+document.getElementById('mainBtn').addEventListener('click', buildSequence);
+
+function buildSequence() {
+  var apiKey = document.getElementById('apiKey').value.trim();
+  if (!apiKey) { showToast('Paste your Anthropic API key at the top first.'); return; }
+  var days = parseInt(document.getElementById('daysUntil').value);
+  if (!days || days < 1) { showToast('Enter the number of days until your event.'); return; }
+
+  storedData = {
+    evtName:    document.getElementById('evtName').value.trim(),
+    evtDate:    document.getElementById('evtDate').value.trim(),
+    spkName:    document.getElementById('spkName').value.trim(),
+    spkCreds:   document.getElementById('spkCreds').value.trim(),
+    spkTopic:   document.getElementById('spkTopic').value.trim(),
+    venue:      document.getElementById('venue').value.trim(),
+    ticketLink: document.getElementById('ticketLink').value.trim(),
+    promoCode:  document.getElementById('promoCode').value.trim(),
+    days:       days,
+    apiKey:     apiKey
+  };
+
+  var schedule = getSchedule(days);
+  storedSlots = schedule;
+  generatedPosts = new Array(schedule.length).fill('');
+
+  var html = '<div class="seq-header"><h2>Post sequence</h2><span class="seq-meta">' + schedule.length + ' posts &middot; ' + days + '-day runway</span></div>';
+
+  schedule.forEach(function(slot, idx) {
+    var dayLabel = slot.d === 0 ? 'Day of event' : slot.d + ' days out';
+    html += '<div class="post-card" id="pc-' + idx + '">' +
+      '<div class="post-card-header">' +
+        '<span class="post-timing">' + dayLabel + '</span>' +
+        '<span class="post-badge ' + badgeClass(slot.type) + '">' + slot.label + '</span>' +
+      '</div>' +
+      '<div class="post-card-body">' +
+        '<div class="post-output loading" id="out-' + idx + '"><div class="dots"><span></span><span></span><span></span></div>&nbsp;Writing...</div>' +
+        '<div class="post-actions">' +
+          '<button class="act-btn" id="cpbtn-' + idx + '" onclick="copyPost(' + idx + ')" disabled>Copy</button>' +
+          '<button class="act-btn gold" id="rebtn-' + idx + '" onclick="regenPost(' + idx + ')" disabled>Regenerate</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  });
+
+  document.getElementById('seqContainer').innerHTML = html;
+
+  schedule.forEach(function(slot, idx) {
+    setTimeout(function() {
+      generatePost(idx, slot, storedData);
+    }, idx * 700);
+  });
+}
+
+function generatePost(idx, slot, data) {
+  var outEl  = document.getElementById('out-' + idx);
+  var cpBtn  = document.getElementById('cpbtn-' + idx);
+  var reBtn  = document.getElementById('rebtn-' + idx);
+
+  outEl.className = 'post-output loading';
+  outEl.innerHTML = '<div class="dots"><span></span><span></span><span></span></div>&nbsp;Writing...';
+  if (cpBtn) cpBtn.disabled = true;
+  if (reBtn) reBtn.disabled = true;
+
+  fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': data.apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-opus-4-5',
+      max_tokens: 1024,
+      messages: [{ role: 'user', content: buildFullPrompt(slot, data) }]
+    })
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(d) {
+    var text = '';
+    if (d.content && d.content.length) {
+      text = d.content.map(function(b){ return b.text || ''; }).join('');
+    } else if (d.error) {
+      text = 'API error: ' + d.error.message;
+    }
+    generatedPosts[idx] = text;
+    outEl.className = 'post-output';
+    outEl.textContent = text;
+    if (cpBtn) cpBtn.disabled = false;
+    if (reBtn) reBtn.disabled = false;
+  })
+  .catch(function(err) {
+    outEl.className = 'post-output placeholder';
+    outEl.textContent = 'Could not generate. Check your API key and try Regenerate.';
+    if (reBtn) reBtn.disabled = false;
+  });
+}
+
+function regenPost(idx) {
+  if (!storedSlots[idx] || !storedData) return;
+  generatePost(idx, storedSlots[idx], storedData);
+}
+
+function copyPost(idx) {
+  var text = generatedPosts[idx];
+  if (!text) return;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(function(){ showToast('Copied to clipboard'); });
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('Copied to clipboard');
+  }
+}
+
+// ===== SHARE PAGE =====
+function copyBlock(id) {
+  var el = document.getElementById(id);
+  var text = el.textContent || el.innerText;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(function(){ showToast('Copied'); });
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('Copied');
+  }
+}
+
+// Set current URL on share page
+window.addEventListener('load', function() {
+  var urlEl = document.getElementById('currentUrlBlock');
+  if (urlEl && window.location.href && window.location.protocol !== 'about:') {
+    urlEl.textContent = window.location.href;
+  }
+});
+
+// ===== UTILS =====
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Init
+buildPromptPanels();
+</script>
+</body>
+</html>
